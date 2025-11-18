@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-info mb-4">🤖 Gradio Stream (API Üzerinden)</h2>
+
+<div class="row g-4">
+    <!-- Tekil form -->
+    <div class="col-lg-7">
+        <div class="card bg-dark border-info shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Tekil Tahmin</span>
+                <button type="button" id="fill-defaults" class="btn btn-sm btn-outline-info">🧩 Varsayılanları Doldur</button>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="row g-3" id="single-form">
+                    {% for f in ['CRIM','ZN','INDUS','CHAS','NOX','RM','AGE','DIS','RAD','TAX','PTRATIO','B','LSTAT'] %}
+                    <div class="col-md-4">
+                        <label class="form-label">{{ f }}</label>
+                        <input class="form-control bg-secondary text-light border-0"
+                               type="number" step="any" name="{{ f }}"
+                               placeholder="Örn: {{ defaults[f] if defaults else '' }}">
+                    </div>
+                    {% endfor %}
+                    <div class="col-12 mt-2">
+                        <button class="btn btn-primary">Gönder</button>
+                    </div>
+                </form>
+
+                {% if single_result %}
+                <div class="alert alert-info mt-3">
+                    <b>Tahmin:</b>
+                    {{ single_result.predicted_price if single_result.predicted_price is defined else single_result }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch JSON yükleme -->
+    <div class="col-lg-5">
+        <div class="card bg-dark border-warning shadow">
+            <div class="card-header">Batch JSON Yükleme</div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="file" name="json_file" accept=".json" class="form-control mb-3">
+                    <button class="btn btn-outline-warning">Toplu Gönder</button>
+                </form>
+                <div class="mt-3">
+                    <details>
+                        <summary>Örnek JSON (tekil & batch)</summary>
+                        <pre class="mt-2">{{ sample_json | tojson(indent=2) }}</pre>
+                    </details>
+                </div>
+
+                {% if batch_result %}
+                <div class="alert alert-success mt-3">
+                    <b>Sonuç:</b>
+                    <pre class="mt-2">{{ batch_result | tojson(indent=2) }}</pre>
+                </div>
+                {% endif %}
+                {% if error_msg %}
+                <div class="alert alert-danger mt-3">{{ error_msg }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Flask'tan gelen defaults'u JS tarafına alıyoruz
+    const DEFAULTS = {{ defaults | tojson | safe }};
+    const fillBtn = document.getElementById("fill-defaults");
+  
+    fillBtn.addEventListener("click", () => {
+      for (const [k, v] of Object.entries(DEFAULTS)) {
+        const el = document.querySelector(`#single-form [name="${k}"]`);
+        if (el) el.value = v;
+      }
+      fillBtn.textContent = "✅ Dolduruldu";
+      setTimeout(() => fillBtn.textContent = "🧩 Varsayılanları Doldur", 1800);
+    });
+</script>
+{% endblock %}

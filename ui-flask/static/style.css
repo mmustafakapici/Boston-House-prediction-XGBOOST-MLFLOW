@@ -1,0 +1,21 @@
+body {
+    background: radial-gradient(circle at top, #0d1117, #000000);
+    font-family: "Inter", sans-serif;
+}
+
+.navbar {
+    background: linear-gradient(90deg, #0077ff, #00fff2);
+    background-clip: padding-box;
+}
+
+.nav-link:hover {
+    text-decoration: underline;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px rgba(0,255,255,0.2);
+}

@@ -1,0 +1,88 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+download/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# macOS
+.DS_Store
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# ML & model artifacts
+mlruns/
+models/
+*.pkl
+*.joblib
+
+# Environment files
+.env
+.env.*
+
+# Coverage and test output
+.coverage
+.htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+
+# Python packaging
+pip-wheel-metadata/
+share/python-wheels/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Ignore local config
+config.yaml
+
+# Windows
+Thumbs.db
+
+# poetry
+poetry.lock
+
+# Misc
+*.sqlite
+*.db
+
+# End of .gitignore

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-info mb-4">🧮 Veri Görselleştirme</h2>
+{{ stats_html|safe }}
+<hr class="text-secondary my-4"/>
+<h4 class="text-light mb-3">Korelasyon Matrisi</h4>
+{{ corr_html|safe }}
+<hr class="text-secondary my-4"/>
+<h4 class="text-light mb-3">LSTAT vs RM Dağılımı</h4>
+{{ scatter_html|safe }}
+{% endblock %}

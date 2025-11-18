@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-info mb-4">📈 Model Performansı & Analitik Raporlar</h2>
+
+{% if metrics %}
+<div class="row text-center mb-4">
+    <div class="col-md-4"><div class="card bg-dark border-success shadow"><div class="card-body">
+        <h6>RMSE</h6><h3 class="text-success fw-bold">{{ metrics["RMSE"] }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card bg-dark border-info shadow"><div class="card-body">
+        <h6>MAE</h6><h3 class="text-info fw-bold">{{ metrics["MAE"] }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card bg-dark border-warning shadow"><div class="card-body">
+        <h6>R²</h6><h3 class="text-warning fw-bold">{{ metrics["R2"] }}</h3></div></div></div>
+</div>
+{% endif %}
+
+<hr class="text-secondary my-4"/>
+
+{{ rmse_trend_html|safe }}
+
+<div class="mt-5">
+    <h4 class="text-light mb-3">📊 Özellik Önem Grafiği</h4>
+    {{ feature_importance_html|safe }}
+</div>
+{% endblock %}

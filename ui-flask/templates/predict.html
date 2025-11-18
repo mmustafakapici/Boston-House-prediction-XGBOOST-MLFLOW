@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-info mb-4 text-center">🏠 Ev Fiyatı Tahmini</h2>
+
+<form method="POST" id="predict-form" class="row g-3 bg-dark p-4 rounded shadow-lg">
+    {% set placeholders = {
+    'CRIM': '0.03 (suç oranı)',
+    'ZN': '18.0 (konut alanı yüzdesi)',
+    'INDUS': '2.3 (endüstri yoğunluğu)',
+    'CHAS': '0 veya 1 (Charles Nehri kenarı mı?)',
+    'NOX': '0.538 (nitrojen oksit oranı)',
+    'RM': '6.5 (ortalama oda sayısı)',
+    'AGE': '65.2 (eski binaların yüzdesi)',
+    'DIS': '4.09 (iş merkezine uzaklık)',
+    'RAD': '1–24 (karayolu erişimi)',
+    'TAX': '296 (emlak vergisi)',
+    'PTRATIO': '15.3 (öğrenci–öğretmen oranı)',
+    'B': '396.9 (siyah nüfus endeksi)',
+    'LSTAT': '5.0 (düşük statü yüzdesi)'
+    } %}
+    {% for field in placeholders %}
+    <div class="col-md-3">
+        <label class="form-label fw-semibold">{{ field }}</label>
+        <input type="number" step="any" class="form-control bg-secondary text-light border-0"
+               name="{{ field }}" placeholder="{{ placeholders[field] }}" required>
+    </div>
+    {% endfor %}
+    <div class="col-12 mt-4 text-center">
+        <button type="button" id="fill-defaults" class="btn btn-outline-info px-4 py-2 me-2">
+            🧩 Varsayılanları Doldur
+        </button>
+        <button type="submit" class="btn btn-primary px-4 py-2" id="predict-btn">🔮 Tahmin Et</button>
+    </div>
+    
+</form>
+
+<div id="loading" class="text-center mt-4 d-none">
+    <div class="spinner-border text-info" role="status"></div>
+    <p class="mt-2">Model tahmini yapılıyor...</p>
+</div>
+
+<div id="result-box" class="mt-4 d-none">
+    <div class="card bg-dark border-info shadow-lg">
+        <div class="card-body text-center">
+            <h5 class="text-secondary mb-2">Tahmin Sonucu</h5>
+            <h2 class="text-info fw-bold" id="prediction-value"></h2>
+            <p class="text-light-50 mb-0">(x $1000 — modelin öngördüğü ev değeri)</p>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    const form = document.getElementById("predict-form");
+    const loading = document.getElementById("loading");
+    const resultBox = document.getElementById("result-box");
+    const predictionValue = document.getElementById("prediction-value");
+    const predictBtn = document.getElementById("predict-btn");
+    const fillBtn = document.getElementById("fill-defaults");
+    
+    // 📊 Varsayılan değerler
+    const defaultValues = {
+      CRIM: 0.03,
+      ZN: 18.0,
+      INDUS: 2.3,
+      CHAS: 0,
+      NOX: 0.538,
+      RM: 6.5,
+      AGE: 65.2,
+      DIS: 4.09,
+      RAD: 1,
+      TAX: 296,
+      PTRATIO: 15.3,
+      B: 396.9,
+      LSTAT: 5.0
+    };
+    
+    // 🧩 Varsayılanları doldur butonu
+    fillBtn.addEventListener("click", () => {
+      for (let key in defaultValues) {
+        const input = document.querySelector(`[name="${key}"]`);
+        if (input) input.value = defaultValues[key];
+      }
+      fillBtn.textContent = "✅ Varsayılanlar Dolduruldu";
+      setTimeout(() => fillBtn.textContent = "🧩 Varsayılanları Doldur", 2000);
+    });
+    
+    // 🧠 Tahmin formu gönderimi
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loading.classList.remove("d-none");
+      resultBox.classList.add("d-none");
+      predictBtn.disabled = true;
+    
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+    
+      // Boş alan varsa varsayılan değeri ata
+      for (let key in defaultValues) {
+        const val = data[key];
+        data[key] = val && val.trim() !== "" ? parseFloat(val) : defaultValues[key];
+      }
+    
+      try {
+        const response = await fetch("http://127.0.0.1:8001/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+    
+        const result = await response.json();
+        const predicted = result.predicted_price ?? result.prediction;
+    
+        predictionValue.textContent = predicted
+          ? `${predicted.toFixed(2)} $1000`
+          : "Tahmin yapılamadı.";
+      } catch (err) {
+        predictionValue.textContent = "Sunucu hatası: " + err;
+      } finally {
+        loading.classList.add("d-none");
+        resultBox.classList.remove("d-none");
+        predictBtn.disabled = false;
+      }
+    });
+</script>
+
+
+
+
+{% endblock %}
